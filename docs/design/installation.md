@@ -21,7 +21,7 @@ terraform {
   required_providers {
     mxroute = {
       source  = "cmdennis/mxroute"
-      version = "0.1.0-beta.2"
+      version = "0.1.0-beta.3"
     }
   }
 }
@@ -76,7 +76,7 @@ SHA256SUMS and binary `.sig` into a private temporary directory. With `release_d
 `public_key_file` and `GPG_FINGERPRINT` set to those paths/trusted fingerprint:
 
 ```sh
-python3 scripts/verify_release.py --directory "$release_dir" --version 0.1.0-beta.2 \
+python3 scripts/verify_release.py --directory "$release_dir" --version 0.1.0-beta.3 \
   --public-key "$public_key_file" --fingerprint "$GPG_FINGERPRINT"
 ```
 

@@ -125,6 +125,10 @@ func (r *domainResource) Read(ctx context.Context, req resource.ReadRequest, res
 	}
 	v, err := readDomain(ctx, r.c, m.Domain.ValueString())
 	if client.IsNotFound(err) {
+		if m.MailHostingPending.ValueBool() {
+			resp.Diagnostics.AddError("Domain creation still pending", "The confirmed domain is not visible yet. Its identity has been retained. Verify the domain in MXroute before retrying refresh.")
+			return
+		}
 		resp.State.RemoveResource(ctx)
 		return
 	}

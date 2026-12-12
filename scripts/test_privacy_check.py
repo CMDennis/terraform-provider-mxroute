@@ -38,6 +38,13 @@ class PrivacyTests(unittest.TestCase):
         self.assertIn("protected account information", inspect("example.txt", encoded, rules))
         self.assertTrue(account_match(base64.b64encode(encoded), rules))
 
+    def test_fingerprint_matching_preserves_credential_separators(self):
+        for separator in (b":", b"|", b"/"):
+            value = separator.join(secrets.token_hex(8).encode() for _ in range(2))
+            rules = {len(value): {hashlib.sha256(value).hexdigest()}}
+            self.assertTrue(account_match(b"prefix=" + value.upper() + b";", rules))
+            self.assertFalse(account_match(value.replace(separator, b" "), rules))
+
     def test_index_content_is_checked_even_if_worktree_is_cleaned(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

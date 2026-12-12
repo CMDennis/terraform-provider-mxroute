@@ -26,10 +26,10 @@ records client coverage independently of future Terraform and reference-doc work
   These completeness checks are defensive client rules; OpenAPI does not mark
   every response property as required.
 - Sparse mutations accept their documented status without inventing a result
-  object; empty 204s skip decoding. Nonempty sparse content is inspected for
-  `success: false`, including when error details have an unexpected shape.
-  Other undocumented sparse content supplies no lifecycle state. Callers must
-  read back successful sparse mutations when they need refreshed state.
+  object; empty 204s skip decoding. Nonempty sparse replies require a
+  JSON success acknowledgement without a conflicting error. Malformed
+  replies leave the write uncertain, including password rotations.
+  Callers read back sparse mutations when they need refreshed state.
 - Optional request pointers preserve omission versus explicit zero, false and
   empty strings. Server defaults remain server defaults. Passwords are generated
   only at test runtime, omitted on unchanged updates, and never logged. Creation

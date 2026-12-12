@@ -1,7 +1,7 @@
 # Contributing
 
-Use Go 1.26.10, Python 3.10+, Terraform 1.11.1+ and GPG for signature checks.
-The CI matrix also tests Go 1.27.3 and Terraform 1.16.6 on Linux and macOS.
+Use Go 1.26.12, Python 3.10+, Terraform 1.11.1+ and GPG for signature checks.
+The CI matrix also tests Go 1.27.5 and Terraform 1.16.6 on Linux and macOS.
 Install the pinned Python dependency from `requirements-dev.txt` in a virtual
 environment. Tests use only synthetic accounts, runtime-generated secrets and
 loopback services. Never supply actual credentials to ordinary tests or CI.

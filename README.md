@@ -1,13 +1,10 @@
 # MXroute Terraform provider
 
-The `0.1.0-beta.2` beta is published with all nine provider assets; clean Registry
-installation still needs verification. The earlier `0.1.0-beta.1` publication had
-no provider assets and could not be installed. Six platform packages, signed-checksum
-tooling, automatic tag-driven releases and privacy hooks are ready. Push a reviewed
-version tag to test, sign, verify and publish automatically, following the same
-process as the EASYDNS provider. The weekly compatibility/API scan is disabled.
-Actual Registry installation remains a release gate. Start with the
-[publishing guide](docs/design/publishing.md).
+Use `0.1.0-beta.3` for the latest security and state recovery fixes. Check the
+[release assets](https://github.com/CMDennis/terraform-provider-mxroute/releases)
+and [installation guide](docs/design/installation.md) before upgrading.
+The [publishing guide](docs/design/publishing.md) covers release verification
+and manual API checks.
 
 Phases 0–7 are implemented within the authorized live-test scopes. The provider supports domain
 onboarding, mail-hosting updates, domain pointers, imports, verification-key
@@ -62,7 +59,7 @@ production compatibility is not claimed.
 
 ## Build and verify locally
 
-Use Go 1.26.10 (or the tested 1.27.3 line), Terraform >= 1.11.1 and < 2.0,
+Use Go 1.26.12 (or the tested 1.27.5 line), Terraform >= 1.11.1 and < 2.0,
 Python >= 3.10, and the pinned Python dependency below. Go modules and development
 tools are pinned in `go.mod` and `Makefile`. Initial downloads require network
 access; all account operations in tests use a synthetic loopback service.

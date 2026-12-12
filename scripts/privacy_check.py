@@ -13,7 +13,9 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_RULES = Path.home() / ".config/mxroute-terraform/privacy-fingerprints.json"
-TOKENS = re.compile(rb"[A-Za-z0-9_@.+%=-]+")
+# Include the separators used in complete API keys, impersonation names
+# and base64 fingerprints. Match embedded values even inside config syntax.
+TOKENS = re.compile(rb"[A-Za-z0-9_@.+%=:|/-]+")
 PRIVATE_KEY = re.compile(rb"-----BEGIN (?:[A-Z ]*PRIVATE KEY|PGP PRIVATE KEY BLOCK)-----")
 KEY_TOKEN = re.compile(rb"\b(?:Mx[a-f0-9]{24,}[a-z0-9]{0,8}|gh[pousr]_[a-z0-9]{30,}|github_pat_[a-z0-9_]{30,}|AKIA[0-9A-Z]{16})\b", re.IGNORECASE)
 LIVE_RECORD = re.compile(rb'"(?:created_by_this_run|baseline_configuration_fingerprints|absence_confirmed_before_create)"\s*:')

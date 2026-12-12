@@ -1,4 +1,4 @@
-GOTOOLCHAIN ?= go1.26.10
+GOTOOLCHAIN ?= go1.26.12
 export GOTOOLCHAIN
 BUILD_DIR ?= /tmp/mxroute-provider-build
 DOCS_VERSION := v0.25.0

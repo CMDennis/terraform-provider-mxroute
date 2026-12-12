@@ -1,13 +1,18 @@
 # Changelog
 
-## Unreleased
+## v0.1.0-beta.3
+
+- Require an explicit success acknowledgement for nonempty mutation replies.
+  An invalid response leaves password rotation uncertain and preserves the
+  prior rotation version.
+- Preserve confirmed domain identity during delayed visibility on refresh.
+- Scan full credential and impersonation identifiers across separators.
+- Build with Go 1.26.12 and golang.org/x/net v0.64.0. Test Go 1.27.5 in CI.
 
 - Match the EASYDNS release process: pushing a reviewed version tag runs all
   validation/signing checks and publishes complete assets automatically. Versions
   with a prerelease suffix remain pre-releases; stable tags publish stable releases.
 - Disable the weekly compatibility/API-drift scan; retain it for manual runs.
-- Update the build/release toolchain to Go 1.26.10 and the newer CI lane to
-  Go 1.27.3, fixing GO-2026-6809 so the release vulnerability gate passes.
 
 ## v0.1.0-beta.2
 

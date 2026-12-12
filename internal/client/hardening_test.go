@@ -255,11 +255,37 @@ func TestSparseWritesInspectFailureEnvelopes(t *testing.T) {
 			}
 		})
 	}
-	c := newMock(t, func(w http.ResponseWriter, r *http.Request) { _, _ = io.WriteString(w, `{"undocumented":"payload"}`) }, "owner")
-	if err := c.SetMailHosting(context.Background(), "example.com", false); err != nil {
-		t.Fatal("sparse undocumented content was trusted as a schema")
+}
+
+func TestSparsePasswordRotationNeedsAcknowledgement(t *testing.T) {
+	for _, tc := range []struct {
+		body string
+		ok   bool
+	}{
+		{"", true}, {`{"success":true}`, true}, {`{"success":true,"error":null,"data":{}}`, true},
+		{`{"undocumented":"payload"}`, false}, {`{"success":true,"error":{"code":"FORBIDDEN"}}`, false},
+		{`{"success":"true"}`, false}, {`{"success":true`, false}, {"null", false}, {"<html>error</html>", false},
+	} {
+		t.Run(tc.body, func(t *testing.T) {
+			var writes atomic.Int32
+			c := newMock(t, func(w http.ResponseWriter, r *http.Request) {
+				if r.Method == http.MethodGet {
+					w.WriteHeader(http.StatusForbidden)
+					return
+				}
+				writes.Add(1)
+				_, _ = io.WriteString(w, tc.body)
+			}, "owner")
+			password := testutil.Secret(t)
+			err := c.UpdateEmailAccount(context.Background(), "example.com", "support", UpdateEmailAccountRequest{Password: &password})
+			var e *Error
+			if writes.Load() != 1 || (err == nil) != tc.ok || (!tc.ok && (!errors.As(err, &e) || !e.Uncertain || e.Kind != Protocol)) {
+				t.Fatalf("unexpected write outcome: %v", err)
+			}
+		})
 	}
 }
+
 func TestReadRetriesAndAmbiguousWrites(t *testing.T) {
 	var requests atomic.Int32
 	c := newMock(t, func(w http.ResponseWriter, r *http.Request) {

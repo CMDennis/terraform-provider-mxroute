@@ -10,7 +10,9 @@ import (
 	"github.com/CMDennis/terraform-provider-mxroute/internal/client"
 	"github.com/CMDennis/terraform-provider-mxroute/internal/testutil"
 	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -48,6 +50,40 @@ func TestDomainAbsenceRequiresCompleteList(t *testing.T) {
 		})
 	}
 }
+func TestPendingDomainRetainsStateWhileInvisible(t *testing.T) {
+	ctx := context.Background()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			t.Error("refresh attempted a mutation")
+		}
+		if r.URL.Path == "/domains" {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"success":true,"data":[]}`))
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	defer server.Close()
+	c, err := client.NewMock("mail.example.com", "owner", testutil.Secret(t), "test", server.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := &domainResource{c: c}
+	var schema resource.SchemaResponse
+	r.Schema(ctx, resource.SchemaRequest{}, &schema)
+	state := tfsdk.State{Schema: schema.Schema}
+	m := domainModel{ID: types.StringValue("example.com"), Domain: types.StringValue("example.com"),
+		MailHostingPending: types.BoolValue(true), Pointers: types.SetNull(types.StringType)}
+	if d := state.Set(ctx, &m); d.HasError() {
+		t.Fatal(d)
+	}
+	resp := resource.ReadResponse{State: state}
+	r.Read(ctx, resource.ReadRequest{State: state}, &resp)
+	if !resp.Diagnostics.HasError() || !resp.State.Raw.Equal(state.Raw) {
+		t.Fatal("pending domain ownership lost")
+	}
+}
+
 func TestDomainValidators(t *testing.T) {
 	for _, value := range []types.String{types.StringNull(), types.StringUnknown(), types.StringValue("example.com"), types.StringValue("EXAMPLE.COM"), types.StringValue("example.com."), types.StringValue("bad/name")} {
 		var resp validator.StringResponse

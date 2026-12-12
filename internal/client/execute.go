@@ -112,6 +112,20 @@ func decode(data []byte, mode responseMode, out any) bool {
 	return jsonShape(data, reflect.TypeOf(out).Elem()) && json.Unmarshal(data, out) == nil
 }
 
+// Sparse mutations may return no body. A nonempty reply must explicitly
+// acknowledge success, since a password rotation cannot be verified by GET.
+func acknowledgedWrite(data []byte) bool {
+	if len(data) == 0 {
+		return true
+	}
+	var reply struct {
+		Success bool            `json:"success"`
+		Error   json.RawMessage `json:"error"`
+	}
+	return json.Unmarshal(data, &reply) == nil && reply.Success &&
+		(len(reply.Error) == 0 || bytes.Equal(reply.Error, []byte("null")))
+}
+
 // errorEnvelope never retains arbitrary server text. Even successful statuses
 // are inspected before sparse or raw response handling.
 func errorEnvelope(data []byte) (bool, string) {
@@ -237,6 +251,10 @@ func (c *Client) execute(ctx context.Context, op operation, body any, out any) e
 			return e
 		}
 		if op.mode == sparse {
+			if !acknowledgedWrite(data) {
+				e.Kind, e.Uncertain = Protocol, true
+				return e
+			}
 			return nil
 		}
 		contentType, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
